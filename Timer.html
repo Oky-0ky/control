@@ -282,26 +282,39 @@ function confetti(n){ const e=['⭐','🎉','🌟','🎊','✨','🏆'];
 
 /* ---------- SKOR ---------- */
 const cols=['#ff6b6b','#3aa6ff','#2ecc71','#ff9f1c','#9b59ff','#ff5fa2'];
-let scores=[0,0,0,0,0,0], names=[1,2,3,4,5,6].map(n=>'Kelompok '+n);
+const MIN_TEAMS=2,MAX_TEAMS=12,DEFAULT_TEAMS=6;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-try{const s=JSON.parse(localStorage.getItem('tc_scores'));if(Array.isArray(s)&&s.length===6)scores=s.map(Number)}catch(e){}
+let savedScores=null,savedNames=null;
+try{const s=JSON.parse(localStorage.getItem('tc_scores'));if(Array.isArray(s)&&s.length>=MIN_TEAMS&&s.length<=MAX_TEAMS&&s.every(v=>Number.isFinite(Number(v))&&Number(v)>=0))savedScores=s.map(Number)}catch(e){}
+try{const n=JSON.parse(localStorage.getItem('tc_names'));if(Array.isArray(n)&&n.length>=MIN_TEAMS&&n.length<=MAX_TEAMS)savedNames=n.map(String)}catch(e){}
+const storedTeamCount=Math.max(savedScores?savedScores.length:0,savedNames?savedNames.length:0);
+const teamCount=storedTeamCount?Math.max(MIN_TEAMS,Math.min(MAX_TEAMS,storedTeamCount)):DEFAULT_TEAMS;
+let scores=Array.from({length:teamCount},(_,i)=>savedScores&&Number.isFinite(savedScores[i])?savedScores[i]:0);
+let names=Array.from({length:teamCount},(_,i)=>savedNames&&savedNames[i]&&savedNames[i].trim()?savedNames[i].slice(0,20):'Kelompok '+(i+1));
 function drawScores(){
  $('teams').innerHTML='';
- scores.forEach((v,i)=>{const d=document.createElement('div');d.className='team';d.style.background=cols[i];
+ scores.forEach((v,i)=>{const d=document.createElement('div');d.className='team';d.style.background=cols[i%cols.length];
   d.innerHTML=`<input class="nm" data-i="${i}" maxlength="20" placeholder="Kelompok ${i+1}" value="${esc(names[i])}" aria-label="Nama kelompok ${i+1}"><div class="sc">${v}</div><button data-i="${i}" data-d="-1">−</button> <button data-i="${i}" data-d="1">+</button>`;$('teams').appendChild(d)});
  $('teams').querySelectorAll('button').forEach(b=>b.onclick=()=>changeScore(+b.dataset.i,+b.dataset.d));
  $('teams').querySelectorAll('.nm').forEach(inp=>{inp.oninput=()=>{const i=+inp.dataset.i;names[i]=inp.value;saveNames();drawRank()};inp.onblur=()=>{const i=+inp.dataset.i;if(!inp.value.trim()){names[i]='Kelompok '+(i+1);inp.value=names[i];saveNames();drawRank()}}});
  drawRank();
 }
 function changeScore(index,delta){ scores[index]=Math.max(0,scores[index]+delta);if(delta>0)tone(880,0,.15,'triangle',.3);saveScores();drawScores(); }
+function addTeam(){
+ if(scores.length>=MAX_TEAMS)return;
+ scores.push(0);names.push('Kelompok '+(names.length+1));saveScores();saveNames();drawScores();
+}
+function removeTeam(){
+ if(scores.length<=MIN_TEAMS)return;
+ scores.pop();names.pop();saveScores();saveNames();drawScores();
+}
 function drawRank(){
  const o=scores.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]),m=['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣'];
- $('rank').innerHTML=o.map((x,r)=>`<li><span>${m[r]} ${esc(names[x[1]]||'Kelompok '+(x[1]+1))}</span><span>${x[0]} poin</span></li>`).join('');
+ $('rank').innerHTML=o.map((x,r)=>`<li><span>${m[r]||String(r+1)+'.'} ${esc(names[x[1]]||'Kelompok '+(x[1]+1))}</span><span>${x[0]} poin</span></li>`).join('');
 }
-try{const n=JSON.parse(localStorage.getItem('tc_names'));if(Array.isArray(n)&&n.length===6)names=n.map(String)}catch(e){}
 function saveNames(){try{localStorage.setItem('tc_names',JSON.stringify(names))}catch(e){}}
 function saveScores(){try{localStorage.setItem('tc_scores',JSON.stringify(scores))}catch(e){}}
-$('rS').onclick=()=>{ if(confirm('Reset semua skor ke 0?')){scores=[0,0,0,0,0,0];saveScores();drawScores();} };
+$('rS').onclick=()=>{ if(confirm('Reset semua skor ke 0?')){scores=scores.map(()=>0);saveScores();drawScores();} };
 drawScores(); render();
 
 function handleRemoteCommand(command){
@@ -310,7 +323,9 @@ function handleRemoteCommand(command){
  if(command.type==='set-mode')setMode(command.mode);
  if(command.type==='score')changeScore(command.index,command.delta);
  if(command.type==='rename-team'){names[command.index]=command.name.trim()||'Kelompok '+(command.index+1);saveNames();drawScores();}
- if(command.type==='reset-scores'){scores=[0,0,0,0,0,0];saveScores();drawScores();}
+ if(command.type==='add-team')addTeam();
+ if(command.type==='remove-team')removeTeam();
+ if(command.type==='reset-scores'){scores=scores.map(()=>0);saveScores();drawScores();}
  if(command.type==='timer'){
   if(command.action==='start')start();
   if(command.action==='pause')pause();
@@ -324,8 +339,10 @@ function validRemoteCommand(command){
  if(command.type==='set-duration')return Number.isFinite(command.duration)&&command.duration>=MIN&&command.duration<=MAX;
  if(command.type==='add-duration')return [-60000,-30000,-10000,10000,30000,60000].includes(command.amount);
  if(command.type==='set-mode')return [1,2,3].includes(command.mode);
- if(command.type==='score')return Number.isInteger(command.index)&&command.index>=0&&command.index<6&&[-1,1].includes(command.delta);
- if(command.type==='rename-team')return Number.isInteger(command.index)&&command.index>=0&&command.index<6&&typeof command.name==='string'&&command.name.length<=20;
+ if(command.type==='score')return Number.isInteger(command.index)&&command.index>=0&&command.index<scores.length&&[-1,1].includes(command.delta);
+ if(command.type==='rename-team')return Number.isInteger(command.index)&&command.index>=0&&command.index<names.length&&typeof command.name==='string'&&command.name.length<=20;
+ if(command.type==='add-team')return scores.length<MAX_TEAMS;
+ if(command.type==='remove-team')return scores.length>MIN_TEAMS;
  if(command.type==='reset-scores')return true;
  return command.type==='timer'&&['start','pause','resume','reset','finish'].includes(command.action);
 }

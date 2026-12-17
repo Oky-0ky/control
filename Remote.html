@@ -8,9 +8,11 @@
 <style>
 :root{font-family:system-ui,"Trebuchet MS",sans-serif;color:#3b2a7a;background:#f3f0ff}
 *{box-sizing:border-box}
-body{margin:0;padding:14px;max-width:680px;margin-inline:auto}
+html{min-height:100%;overflow-y:auto;touch-action:pan-y}
+body{margin:0;padding:14px 14px 28px;max-width:680px;min-height:100vh;min-height:100dvh;margin-inline:auto;overflow-x:hidden;touch-action:pan-y}
 header{text-align:center;margin:4px 0 14px}
 h1{font-size:clamp(25px,7vw,36px);margin:0;color:#ff7a00}
+#scrollHint{text-align:center;font-size:12px;font-weight:700;opacity:.75;margin-top:6px}
 #connection{font-size:14px;font-weight:700;color:#7b4dff}
 section{background:#fff;border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 5px 16px #39236a18}
 h2{font-size:18px;margin:0 0 10px}
@@ -31,11 +33,17 @@ input{font:inherit;font-weight:700;min-width:0;border:2px solid #d5ccff;border-r
 .mode.selected{background:#7b4dff;color:#fff}
 .teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .team{padding:9px;border-radius:15px;color:#fff;text-align:center}
+.team-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px}
+.team-controls button{min-height:46px}
+#teamCount{grid-column:1/-1;text-align:center;font-size:14px;font-weight:800}
+.team-add{background:#2ecc71;color:#fff}
+.team-remove{background:#ff9f1c;color:#fff}
 .team input{width:100%;text-align:center;background:#ffffffdd;margin-bottom:7px}
 .score{font-size:38px;line-height:1.05;font-weight:900;margin:2px 0 8px}
 .score-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .score-buttons button{font-size:25px;min-height:48px;color:#3b2a7a;background:#fff}
 #message{min-height:20px;text-align:center;font-size:13px;font-weight:700;color:#7b4dff}
+@media(min-width:681px){#scrollHint{display:none}}
 @media(max-width:360px){body{padding:9px}.presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -43,6 +51,7 @@ input{font:inherit;font-weight:700;min-width:0;border:2px solid #d5ccff;border-r
 <header>
  <h1>🎛️ Remote Timer</h1>
  <div id="connection">Menghubungkan ke timer melalui internet...</div>
+ <div id="scrollHint">Geser layar ke atas atau bawah untuk melihat semua kontrol.</div>
 </header>
 <main>
  <section>
@@ -80,6 +89,11 @@ input{font:inherit;font-weight:700;min-width:0;border:2px solid #d5ccff;border-r
  </section>
  <section>
   <h2>🏅 Atur skor kelompok</h2>
+  <div class="team-controls">
+   <div id="teamCount">Menunggu timer laptop...</div>
+   <button id="addTeam" class="team-add">＋ TAMBAH KELOMPOK</button>
+   <button id="removeTeam" class="team-remove">− HAPUS KELOMPOK TERAKHIR</button>
+  </div>
   <div class="teams" id="teams"></div>
   <button id="resetScores" class="reset" style="width:100%;margin-top:10px">↩️ RESET SEMUA SKOR</button>
  </section>
@@ -106,11 +120,11 @@ function validSnapshot(snapshot){
  return snapshot&&Number.isFinite(snapshot.duration)&&snapshot.duration>=5000&&snapshot.duration<=1800000&&
   Number.isFinite(snapshot.remaining)&&snapshot.remaining>=0&&snapshot.remaining<=snapshot.duration&&
   ['idle','pre','running','paused','done'].includes(snapshot.state)&&[1,2,3].includes(snapshot.mode)&&
-  Array.isArray(snapshot.scores)&&snapshot.scores.length===6&&snapshot.scores.every(score=>Number.isFinite(score)&&score>=0)&&
-  Array.isArray(snapshot.names)&&snapshot.names.length===6&&snapshot.names.every(name=>typeof name==='string');
+  Array.isArray(snapshot.scores)&&snapshot.scores.length>=2&&snapshot.scores.length<=12&&snapshot.scores.every(score=>Number.isFinite(score)&&score>=0)&&
+  Array.isArray(snapshot.names)&&snapshot.names.length===snapshot.scores.length&&snapshot.names.every(name=>typeof name==='string');
 }
-function makeTeams(){
- $('teams').innerHTML=colors.map((color,index)=>`<div class="team" style="background:${color}">
+function makeTeams(count){
+ $('teams').innerHTML=Array.from({length:count},(_,index)=>`<div class="team" style="background:${colors[index%colors.length]}">
   <input data-name="${index}" maxlength="20" aria-label="Nama kelompok ${index+1}">
   <div class="score" data-score="${index}">0</div>
   <div class="score-buttons"><button data-score-change="${index},-1" aria-label="Kurangi skor kelompok ${index+1}">−</button><button data-score-change="${index},1" aria-label="Tambah skor kelompok ${index+1}">+</button></div>
@@ -126,6 +140,7 @@ function makeTeams(){
 function update(snapshot){
  if(!validSnapshot(snapshot)){$('message').textContent='Data timer tidak valid; abaikan pesan ini.';return;}
  current=snapshot;
+ if($('teams').children.length!==snapshot.scores.length)makeTeams(snapshot.scores.length);
  $('digits').textContent=formatTime(snapshot.remaining);
  $('status').textContent=snapshot.status||({idle:'Siap bermain! 🎉',running:'Ayo jawab! 🔥',paused:'⏸️ Dijeda',pre:'Bersiap...',done:'WAKTU HABIS!'}[snapshot.state]||'');
  $('digits').style.color=snapshot.state==='running'&&snapshot.remaining<=5000?'#ff3b3b':snapshot.state==='running'&&snapshot.remaining/snapshot.duration<=.25?'#ff8a00':'#2ecc71';
@@ -141,6 +156,9 @@ function update(snapshot){
   scoreElement.textContent=score;
   if(document.activeElement!==nameInput)nameInput.value=snapshot.names[index];
  });
+ $('teamCount').textContent=`${snapshot.scores.length} dari 12 kelompok`;
+ $('addTeam').disabled=snapshot.scores.length>=12;
+ $('removeTeam').disabled=snapshot.scores.length<=2;
  document.querySelectorAll('#presets button').forEach(button=>button.classList.toggle('selected',Number(button.dataset.duration)===snapshot.duration));
  $('connection').textContent='🟢 Terhubung ke timer laptop melalui internet';
 }
@@ -162,7 +180,13 @@ $('applyTime').onclick=()=>{
 $('resetScores').onclick=()=>{
  if(confirm('Reset semua skor kelompok ke 0?'))send({type:'reset-scores'});
 };
-makeTeams();
+$('addTeam').onclick=()=>send({type:'add-team'});
+$('removeTeam').onclick=()=>{
+ if(!current||current.scores.length<=2){$('message').textContent='Jumlah kelompok minimal 2.';return;}
+ const index=current.scores.length-1;
+ const scoreWarning=current.scores[index]>0?` Skor ${current.scores[index]} juga akan dihapus.`:'';
+ if(confirm(`Hapus ${current.names[index]} dari papan skor?${scoreWarning}`))send({type:'remove-team'});
+};
 function setControlsEnabled(enabled){
  document.querySelectorAll('main button,main input').forEach(element=>element.disabled=!enabled);
 }
