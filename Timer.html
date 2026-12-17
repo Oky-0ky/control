@@ -287,8 +287,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let savedScores=null,savedNames=null;
 try{const s=JSON.parse(localStorage.getItem('tc_scores'));if(Array.isArray(s)&&s.length>=MIN_TEAMS&&s.length<=MAX_TEAMS&&s.every(v=>Number.isFinite(Number(v))&&Number(v)>=0))savedScores=s.map(Number)}catch(e){}
 try{const n=JSON.parse(localStorage.getItem('tc_names'));if(Array.isArray(n)&&n.length>=MIN_TEAMS&&n.length<=MAX_TEAMS)savedNames=n.map(String)}catch(e){}
-const storedTeamCount=Math.max(savedScores?savedScores.length:0,savedNames?savedNames.length:0);
-const teamCount=storedTeamCount?Math.max(MIN_TEAMS,Math.min(MAX_TEAMS,storedTeamCount)):DEFAULT_TEAMS;
+const teamCount=DEFAULT_TEAMS;
 let scores=Array.from({length:teamCount},(_,i)=>savedScores&&Number.isFinite(savedScores[i])?savedScores[i]:0);
 let names=Array.from({length:teamCount},(_,i)=>savedNames&&savedNames[i]&&savedNames[i].trim()?savedNames[i].slice(0,20):'Kelompok '+(i+1));
 function drawScores(){
