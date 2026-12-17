@@ -22,4 +22,4 @@ Deploy the project folder to Vercel as a static site. No build command or databa
 
 Open the deployed site on the laptop. It creates a private room link; copy that link to the phone and open it in a browser. The devices can be on different networks. Keep the laptop timer page open while using the remote.
 
-From the phone, adjust the timer and scores, add groups or remove the last group (2–12 total), and scroll vertically to reach the controls. Anyone with the room link can control that room, so share it only with trusted people.
+From the phone, adjust the timer and scores, choose and apply an exact group count from 2–12, and scroll vertically to reach the controls. Reducing the count removes the last groups and their scores after confirmation. Anyone with the room link can control that room, so share it only with trusted people.

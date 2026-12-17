@@ -33,11 +33,11 @@ input{font:inherit;font-weight:700;min-width:0;border:2px solid #d5ccff;border-r
 .mode.selected{background:#7b4dff;color:#fff}
 .teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .team{padding:9px;border-radius:15px;color:#fff;text-align:center}
-.team-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px}
-.team-controls button{min-height:46px}
-#teamCount{grid-column:1/-1;text-align:center;font-size:14px;font-weight:800}
-.team-add{background:#2ecc71;color:#fff}
-.team-remove{background:#ff9f1c;color:#fff}
+.team-count{font-size:14px;font-weight:800;text-align:center;margin-bottom:8px}
+.team-count-control{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+.team-count-control label{grid-column:1/-1;font-weight:700}
+.team-count-control select{font:inherit;font-weight:700;min-width:0;border:2px solid #d5ccff;border-radius:12px;padding:9px;color:#3b2a7a;background:#fff}
+.team-count-control button{min-height:46px;background:#2ecc71;color:#fff}
 .team input{width:100%;text-align:center;background:#ffffffdd;margin-bottom:7px}
 .score{font-size:38px;line-height:1.05;font-weight:900;margin:2px 0 8px}
 .score-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -89,10 +89,11 @@ input{font:inherit;font-weight:700;min-width:0;border:2px solid #d5ccff;border-r
  </section>
  <section>
   <h2>🏅 Atur skor kelompok</h2>
-  <div class="team-controls">
-   <div id="teamCount">Menunggu timer laptop...</div>
-   <button id="addTeam" class="team-add">＋ TAMBAH KELOMPOK</button>
-   <button id="removeTeam" class="team-remove">− HAPUS KELOMPOK TERAKHIR</button>
+  <div class="team-count" id="teamCount">Menunggu timer laptop...</div>
+  <div class="team-count-control">
+   <label for="teamTargetCount">Pilih jumlah kelompok (2–12):</label>
+   <select id="teamTargetCount" aria-label="Jumlah kelompok yang diinginkan"></select>
+   <button id="applyTeamCount">TERAPKAN JUMLAH</button>
   </div>
   <div class="teams" id="teams"></div>
   <button id="resetScores" class="reset" style="width:100%;margin-top:10px">↩️ RESET SEMUA SKOR</button>
@@ -104,7 +105,8 @@ input{font:inherit;font-weight:700;min-width:0;border:2px solid #d5ccff;border-r
 <script>
 const $=id=>document.getElementById(id);
 const colors=['#ff6b6b','#3aa6ff','#2ecc71','#ff9f1c','#9b59ff','#ff5fa2'];
-let current=null, channel=null, connected=false;
+const MIN_TEAMS=2,MAX_TEAMS=12;
+let current=null, channel=null, connected=false, teamCountDraft=false, pendingTeamCount=null;
 function send(command){
  if(!connected||!channel){$('message').textContent='Belum tersambung. Pastikan layar laptop dan link ruang sudah aktif.';return;}
  $('message').textContent='Mengirim perintah...';
@@ -156,15 +158,28 @@ function update(snapshot){
   scoreElement.textContent=score;
   if(document.activeElement!==nameInput)nameInput.value=snapshot.names[index];
  });
- $('teamCount').textContent=`${snapshot.scores.length} dari 12 kelompok`;
- $('addTeam').disabled=snapshot.scores.length>=12;
- $('removeTeam').disabled=snapshot.scores.length<=2;
+ if(pendingTeamCount===snapshot.scores.length){
+  pendingTeamCount=null;
+  teamCountDraft=false;
+  $('message').textContent='Jumlah kelompok berhasil diperbarui.';
+ }
+ $('teamCount').textContent=`Jumlah saat ini: ${snapshot.scores.length} kelompok`;
+ if(!teamCountDraft)$('teamTargetCount').value=String(snapshot.scores.length);
+ updateTeamCountControl();
  document.querySelectorAll('#presets button').forEach(button=>button.classList.toggle('selected',Number(button.dataset.duration)===snapshot.duration));
  $('connection').textContent='🟢 Terhubung ke timer laptop melalui internet';
 }
 const presetDurations=[10,15,20,30,45,60,90,120];
 $('presets').innerHTML=presetDurations.map(seconds=>`<button data-duration="${seconds*1000}">${seconds} detik</button>`).join('');
 $('presets').querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>send({type:'set-duration',duration:Number(button.dataset.duration)})));
+ $('teamTargetCount').innerHTML=Array.from({length:MAX_TEAMS-MIN_TEAMS+1},(_,index)=>{
+  const count=index+MIN_TEAMS;
+  return `<option value="${count}">${count} kelompok</option>`;
+ }).join('');
+ $('teamTargetCount').onchange=()=>{
+  teamCountDraft=true;
+  updateTeamCountControl();
+ };
 document.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>send({type:'add-duration',amount:Number(button.dataset.add)})));
 document.querySelectorAll('.mode').forEach(button=>button.addEventListener('click',()=>send({type:'set-mode',mode:Number(button.dataset.mode)})));
 $('start').onclick=()=>send({type:'timer',action:'start'});
@@ -180,15 +195,48 @@ $('applyTime').onclick=()=>{
 $('resetScores').onclick=()=>{
  if(confirm('Reset semua skor kelompok ke 0?'))send({type:'reset-scores'});
 };
-$('addTeam').onclick=()=>send({type:'add-team'});
-$('removeTeam').onclick=()=>{
- if(!current||current.scores.length<=2){$('message').textContent='Jumlah kelompok minimal 2.';return;}
- const index=current.scores.length-1;
- const scoreWarning=current.scores[index]>0?` Skor ${current.scores[index]} juga akan dihapus.`:'';
- if(confirm(`Hapus ${current.names[index]} dari papan skor?${scoreWarning}`))send({type:'remove-team'});
+$('applyTeamCount').onclick=()=>{
+ if(!current)return;
+ const count=Number($('teamTargetCount').value);
+ if(!Number.isInteger(count)||count<MIN_TEAMS||count>MAX_TEAMS){
+  $('message').textContent='Pilih jumlah kelompok antara 2 dan 12.';
+  return;
+ }
+ if(count===current.scores.length){
+  teamCountDraft=false;
+  $('message').textContent='Jumlah kelompok tidak berubah.';
+  updateTeamCountControl();
+  return;
+ }
+ if(count<current.scores.length){
+  const removed=current.names.slice(count);
+  if(!confirm(`Ubah menjadi ${count} kelompok? Kelompok berikut dan seluruh skornya akan dihapus: ${removed.join(', ')}.`)){
+   teamCountDraft=false;
+   $('teamTargetCount').value=String(current.scores.length);
+   updateTeamCountControl();
+   return;
+  }
+ }
+ teamCountDraft=true;
+ pendingTeamCount=count;
+ updateTeamCountControl();
+ send({type:'set-team-count',count});
+ window.setTimeout(()=>{
+  if(pendingTeamCount!==count)return;
+  pendingTeamCount=null;
+  teamCountDraft=false;
+  if(current)$('teamTargetCount').value=String(current.scores.length);
+  $('message').textContent='Laptop belum mengonfirmasi perubahan jumlah kelompok.';
+  updateTeamCountControl();
+ },5000);
 };
+function updateTeamCountControl(){
+ $('applyTeamCount').disabled=!connected||!current||pendingTeamCount!==null||
+  Number($('teamTargetCount').value)===current.scores.length;
+}
 function setControlsEnabled(enabled){
- document.querySelectorAll('main button,main input').forEach(element=>element.disabled=!enabled);
+ document.querySelectorAll('main button,main input,main select').forEach(element=>element.disabled=!enabled);
+ updateTeamCountControl();
 }
 setControlsEnabled(false);
 const roomId=new URLSearchParams(location.search).get('room');

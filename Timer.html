@@ -308,6 +308,16 @@ function removeTeam(){
  if(scores.length<=MIN_TEAMS)return;
  scores.pop();names.pop();saveScores();saveNames();drawScores();
 }
+function setTeamCount(count){
+ if(count<scores.length){
+  scores=scores.slice(0,count);names=names.slice(0,count);
+ }else{
+  while(scores.length<count){
+   scores.push(0);names.push('Kelompok '+(names.length+1));
+  }
+ }
+ saveScores();saveNames();drawScores();
+}
 function drawRank(){
  const o=scores.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]),m=['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣'];
  $('rank').innerHTML=o.map((x,r)=>`<li><span>${m[r]||String(r+1)+'.'} ${esc(names[x[1]]||'Kelompok '+(x[1]+1))}</span><span>${x[0]} poin</span></li>`).join('');
@@ -325,6 +335,7 @@ function handleRemoteCommand(command){
  if(command.type==='rename-team'){names[command.index]=command.name.trim()||'Kelompok '+(command.index+1);saveNames();drawScores();}
  if(command.type==='add-team')addTeam();
  if(command.type==='remove-team')removeTeam();
+ if(command.type==='set-team-count')setTeamCount(command.count);
  if(command.type==='reset-scores'){scores=scores.map(()=>0);saveScores();drawScores();}
  if(command.type==='timer'){
   if(command.action==='start')start();
@@ -343,6 +354,7 @@ function validRemoteCommand(command){
  if(command.type==='rename-team')return Number.isInteger(command.index)&&command.index>=0&&command.index<names.length&&typeof command.name==='string'&&command.name.length<=20;
  if(command.type==='add-team')return scores.length<MAX_TEAMS;
  if(command.type==='remove-team')return scores.length>MIN_TEAMS;
+ if(command.type==='set-team-count')return Number.isInteger(command.count)&&command.count>=MIN_TEAMS&&command.count<=MAX_TEAMS;
  if(command.type==='reset-scores')return true;
  return command.type==='timer'&&['start','pause','resume','reset','finish'].includes(command.action);
 }
