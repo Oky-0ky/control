@@ -22,11 +22,13 @@ main:not(.settings-hidden){grid-template-areas:"turn stage rank" "settings setti
 aside.hide{display:none}
 .card{background:#ffffffe6;border-radius:28px;padding:16px;box-shadow:0 8px 0 #7b4dff33,0 14px 30px #0002}
 .stage{text-align:center;grid-area:stage}
-.turn-panel{grid-area:turn;text-align:center;align-self:start}
+.turn-panel{grid-area:turn;text-align:center;align-self:start;position:relative;overflow:hidden;background:linear-gradient(145deg,#fff 15%,#fff5bf 100%)}
 .turn-panel h3{margin:4px 0 12px;font-size:20px}
-.turn-panel label{display:block;font-weight:800}
-.turn-panel select{width:100%;margin-top:7px;padding:10px;border:2px solid #7b4dff;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-weight:800}
-.turn-name{margin-top:14px;font-size:clamp(22px,2.5vw,36px);font-weight:900;overflow-wrap:anywhere}
+.turn-name{margin-top:14px;font-size:clamp(22px,2.5vw,36px);font-weight:900;overflow-wrap:anywhere;color:#7b4dff;text-shadow:1px 2px 0 #ffda54}
+.turn-name::before{content:"✨ "}
+.turn-name::after{content:" 🎨"}
+.turn-name.turn-change{animation:turnPop .65s cubic-bezier(.2,.8,.25,1.3)}
+@keyframes turnPop{0%{transform:scale(.7) rotate(-4deg)}65%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
 #side{grid-area:settings}
 .modes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .modes button{font:inherit;font-weight:800;padding:8px 16px;border:3px solid #7b4dff;background:#fff;color:#7b4dff;border-radius:20px;cursor:pointer;font-size:15px}
@@ -125,6 +127,9 @@ aside h3{margin:6px 0;font-size:19px}
  .ctrls .btn{font-size:14px}
  .cust input{font-size:20px}
 }
+@media(prefers-reduced-motion:reduce){
+ .turn-name.turn-change{animation:none}
+}
 </style>
 </head>
 <body>
@@ -142,8 +147,6 @@ aside h3{margin:6px 0;font-size:19px}
 <main class="settings-hidden">
 <section class="card turn-panel">
 <h3>🎨 Giliran Menggambar</h3>
-<label for="turnTeam">Pilih kelompok:</label>
-<select id="turnTeam" aria-label="Pilih kelompok yang mendapat giliran menggambar"></select>
 <div class="turn-name" id="turnName">Kelompok 1</div>
 </section>
 <section class="card stage">
@@ -355,11 +358,14 @@ function drawRank(){
 }
 function drawTurnSelector(){
  selectedTurnTeam=Math.min(selectedTurnTeam,names.length-1);
- $('turnTeam').innerHTML=names.map((name,index)=>`<option value="${index}">${esc(name||'Kelompok '+(index+1))}</option>`).join('');
- $('turnTeam').value=String(selectedTurnTeam);
- $('turnName').textContent=names[selectedTurnTeam]||'Kelompok '+(selectedTurnTeam+1);
+ const turnName=$('turnName'),name=names[selectedTurnTeam]||'Kelompok '+(selectedTurnTeam+1);
+ if(turnName.textContent!==name){
+  turnName.textContent=name;
+  turnName.classList.remove('turn-change');
+  void turnName.offsetWidth;
+  turnName.classList.add('turn-change');
+ }
 }
-$('turnTeam').onchange=()=>{selectedTurnTeam=Number($('turnTeam').value);drawTurnSelector()};
 function saveNames(){try{localStorage.setItem('tc_names',JSON.stringify(names))}catch(e){}}
 function saveScores(){try{localStorage.setItem('tc_scores',JSON.stringify(scores))}catch(e){}}
 $('rS').onclick=()=>{ if(confirm('Reset semua skor ke 0?')){scores=scores.map(()=>0);saveScores();drawScores();} };
@@ -371,6 +377,7 @@ function handleRemoteCommand(command){
  if(command.type==='set-mode')setMode(command.mode);
  if(command.type==='score')changeScore(command.index,command.delta);
  if(command.type==='set-score')setScore(command.index,command.score);
+ if(command.type==='set-drawing-turn'){selectedTurnTeam=command.index;drawTurnSelector();}
  if(command.type==='rename-team'){names[command.index]=command.name.trim()||'Kelompok '+(command.index+1);saveNames();drawScores();}
  if(command.type==='add-team')addTeam();
  if(command.type==='remove-team')removeTeam();
@@ -391,6 +398,7 @@ function validRemoteCommand(command){
  if(command.type==='set-mode')return [1,2,3].includes(command.mode);
  if(command.type==='score')return Number.isInteger(command.index)&&command.index>=0&&command.index<scores.length&&[-1,1].includes(command.delta);
  if(command.type==='set-score')return Number.isInteger(command.index)&&command.index>=0&&command.index<scores.length&&Number.isSafeInteger(command.score)&&command.score>=0;
+ if(command.type==='set-drawing-turn')return Number.isInteger(command.index)&&command.index>=0&&command.index<scores.length;
  if(command.type==='rename-team')return Number.isInteger(command.index)&&command.index>=0&&command.index<names.length&&typeof command.name==='string'&&command.name.length<=20;
  if(command.type==='add-team')return scores.length<MAX_TEAMS;
  if(command.type==='remove-team')return scores.length>MIN_TEAMS;
@@ -465,7 +473,7 @@ if(!browserHosted){
   if(!connected)return;
   const remaining=state==='running'?Math.max(0,endAt-performance.now()):rem;
   channel.send({type:'broadcast',event:'snapshot',payload:{
-   duration:dur,remaining,state,mode:selectedMode,scores,names,status:$('status').textContent
+   duration:dur,remaining,state,mode:selectedMode,scores,names,drawingTeam:selectedTurnTeam,status:$('status').textContent
   }}).then(result=>{
    if(result!=='ok')syncLabel.textContent='🔴 Gagal mengirim status timer ke Supabase.';
   }).catch(error=>{
