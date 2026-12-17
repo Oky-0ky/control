@@ -17,6 +17,8 @@ h1 span{display:inline-block;animation:bn 1.6s infinite}
 @keyframes bn{50%{transform:translateY(-8px) rotate(-6deg)}}
 .sub{font-size:clamp(16px,2.4vw,28px);font-weight:700;background:#fff;display:inline-block;padding:4px 22px;border-radius:30px;margin-top:6px;box-shadow:0 4px 0 #7b4dff44}
 main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:12px 18px;position:relative;z-index:1;max-width:1500px;margin:auto}
+main.settings-hidden{grid-template-columns:minmax(0,1fr)}
+aside.hide{display:none}
 .card{background:#ffffffe6;border-radius:28px;padding:16px;box-shadow:0 8px 0 #7b4dff33,0 14px 30px #0002}
 .stage{text-align:center}
 .modes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -53,7 +55,7 @@ aside h3{margin:6px 0;font-size:19px}
 .row input[type=range]{width:55%}
 .lock{opacity:.45;pointer-events:none}
 .mini{display:flex;gap:6px;margin-top:6px}.mini .chip{flex:1;font-size:13px;border-color:#aaa;color:#555}
-#tog{display:none}
+#tog{display:inline-block;margin-top:8px}
 .board{max-width:1500px;margin:0 auto;padding:0 18px 24px;position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
 .teams{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .team{border-radius:22px;padding:10px;text-align:center;color:#fff;box-shadow:0 6px 0 #0003}
@@ -78,8 +80,6 @@ aside h3{margin:6px 0;font-size:19px}
 @keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
 @media(max-width:980px){
  main,.board{grid-template-columns:minmax(0,1fr)}
- #tog{display:inline-block;margin-top:8px}
- aside.hide{display:none}
  .ringbox{width:min(100%,62vh,480px)}
 }
 @media(max-width:600px){
@@ -124,10 +124,10 @@ aside h3{margin:6px 0;font-size:19px}
 <div class="sub">Siapakah yang Paling Cepat Menjawab? 🐣⭐</div><br>
 <div id="syncLabel" role="status">📡 Menyiapkan koneksi internet...</div>
 <div id="remoteShare"><span>Kirim link hanya ke HP operator.</span><a id="remoteLink"></a> <button class="btn rp small" id="copyRemote">📋 Salin link remote</button></div>
-<button class="btn rp small" id="tog">⚙️ Pengaturan</button>
+<button class="btn rp small" id="tog" aria-controls="side" aria-expanded="false">⚙️ Pengaturan</button>
 <button class="btn rs small" id="fs">⛶ Layar Penuh</button>
 </header>
-<main>
+<main class="settings-hidden">
 <section class="card stage">
 <div class="modes">
 <button data-m="1">⚡ Mode 1 – Tebak Cepat</button>
@@ -148,7 +148,7 @@ aside h3{margin:6px 0;font-size:19px}
 </div>
 </section>
 
-<aside class="card" id="side">
+<aside class="card hide" id="side">
 <h3>⏱️ Pilih Waktu</h3>
 <div class="grid4" id="presets"></div>
 <div id="timeset">
@@ -266,11 +266,11 @@ $('tick').onchange=e=>tickOn=e.target.checked; $('cd').onchange=e=>cdOn=e.target
 $('test').onclick=()=>{ac();snd.warn();setTimeout(snd.buzzer,700)};
 $('rT').onclick=reset;
 $('fs').onclick=()=>{ if(document.fullscreenElement)document.exitFullscreen(); else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); };
-$('tog').onclick=()=>$('side').classList.toggle('hide');
-const mobileLayout=matchMedia('(max-width: 980px)');
-function syncSettingsVisibility(){ $('side').classList.toggle('hide',mobileLayout.matches); }
-syncSettingsVisibility();
-mobileLayout.addEventListener('change',syncSettingsVisibility);
+$('tog').onclick=()=>{
+ const hidden=$('side').classList.toggle('hide');
+ document.querySelector('main').classList.toggle('settings-hidden',hidden);
+ $('tog').setAttribute('aria-expanded',String(!hidden));
+};
 document.addEventListener('keydown',e=>{ if(/INPUT/.test(e.target.tagName))return;
  if(e.code==='Space'){e.preventDefault(); state==='idle'?start():state==='running'?pause():state==='paused'?resume():0;}
  if(e.key==='Escape')closeOver(); });
