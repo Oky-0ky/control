@@ -39,7 +39,7 @@ input{font:inherit;font-weight:700;min-width:0;border:2px solid #d5ccff;border-r
 .team-count-control select{font:inherit;font-weight:700;min-width:0;border:2px solid #d5ccff;border-radius:12px;padding:9px;color:#3b2a7a;background:#fff}
 .team-count-control button{min-height:46px;background:#2ecc71;color:#fff}
 .team input{width:100%;text-align:center;background:#ffffffdd;margin-bottom:7px}
-.score{font-size:38px;line-height:1.05;font-weight:900;margin:2px 0 8px}
+.score{font:inherit;font-size:38px;line-height:1.05;font-weight:900;margin:2px 0 8px;width:100%;min-height:58px;text-align:center;color:#3b2a7a;background:#fff;border:2px solid #d5ccff;border-radius:12px;padding:5px}
 .score-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .score-buttons button{font-size:25px;min-height:48px;color:#3b2a7a;background:#fff}
 #message{min-height:20px;text-align:center;font-size:13px;font-weight:700;color:#7b4dff}
@@ -128,7 +128,7 @@ function validSnapshot(snapshot){
 function makeTeams(count){
  $('teams').innerHTML=Array.from({length:count},(_,index)=>`<div class="team" style="background:${colors[index%colors.length]}">
   <input data-name="${index}" maxlength="20" aria-label="Nama kelompok ${index+1}">
-  <div class="score" data-score="${index}">0</div>
+  <input class="score" type="number" min="0" step="1" inputmode="numeric" data-score="${index}" aria-label="Skor kelompok ${index+1}">
   <div class="score-buttons"><button data-score-change="${index},-1" aria-label="Kurangi skor kelompok ${index+1}">−</button><button data-score-change="${index},1" aria-label="Tambah skor kelompok ${index+1}">+</button></div>
  </div>`).join('');
  $('teams').querySelectorAll('[data-name]').forEach(input=>input.addEventListener('change',()=>{
@@ -137,6 +137,16 @@ function makeTeams(count){
  $('teams').querySelectorAll('[data-score-change]').forEach(button=>button.addEventListener('click',()=>{
   const [index,delta]=button.dataset.scoreChange.split(',').map(Number);
   send({type:'score',index,delta});
+ }));
+ $('teams').querySelectorAll('[data-score]').forEach(input=>input.addEventListener('change',()=>{
+  const index=Number(input.dataset.score);
+  const score=input.valueAsNumber;
+  if(!Number.isSafeInteger(score)||score<0){
+   input.value=String(current&&current.scores[index]||0);
+   $('message').textContent='Masukkan skor bilangan bulat 0 atau lebih.';
+   return;
+  }
+  send({type:'set-score',index,score});
  }));
 }
 function update(snapshot){
@@ -155,7 +165,7 @@ function update(snapshot){
  snapshot.scores.forEach((score,index)=>{
   const scoreElement=document.querySelector(`[data-score="${index}"]`);
   const nameInput=document.querySelector(`[data-name="${index}"]`);
-  scoreElement.textContent=score;
+  if(document.activeElement!==scoreElement)scoreElement.value=String(score);
   if(document.activeElement!==nameInput)nameInput.value=snapshot.names[index];
  });
  if(pendingTeamCount===snapshot.scores.length){

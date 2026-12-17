@@ -16,11 +16,18 @@ h1{margin:0;font-size:clamp(34px,6vw,72px);letter-spacing:2px;color:#ff7a00;text
 h1 span{display:inline-block;animation:bn 1.6s infinite}
 @keyframes bn{50%{transform:translateY(-8px) rotate(-6deg)}}
 .sub{font-size:clamp(16px,2.4vw,28px);font-weight:700;background:#fff;display:inline-block;padding:4px 22px;border-radius:30px;margin-top:6px;box-shadow:0 4px 0 #7b4dff44}
-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:12px 18px;position:relative;z-index:1;max-width:1500px;margin:auto}
-main.settings-hidden{grid-template-columns:minmax(0,1fr)}
+main{display:grid;grid-template-columns:minmax(180px,230px) minmax(0,1fr) minmax(230px,300px);grid-template-areas:"turn stage rank";gap:16px;padding:12px 18px;position:relative;z-index:1;max-width:1500px;margin:auto}
+main.settings-hidden{grid-template-columns:minmax(180px,230px) minmax(0,1fr) minmax(230px,300px);grid-template-areas:"turn stage rank"}
+main:not(.settings-hidden){grid-template-areas:"turn stage rank" "settings settings settings"}
 aside.hide{display:none}
 .card{background:#ffffffe6;border-radius:28px;padding:16px;box-shadow:0 8px 0 #7b4dff33,0 14px 30px #0002}
-.stage{text-align:center}
+.stage{text-align:center;grid-area:stage}
+.turn-panel{grid-area:turn;text-align:center;align-self:start}
+.turn-panel h3{margin:4px 0 12px;font-size:20px}
+.turn-panel label{display:block;font-weight:800}
+.turn-panel select{width:100%;margin-top:7px;padding:10px;border:2px solid #7b4dff;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-weight:800}
+.turn-name{margin-top:14px;font-size:clamp(22px,2.5vw,36px);font-weight:900;overflow-wrap:anywhere}
+#side{grid-area:settings}
 .modes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .modes button{font:inherit;font-weight:800;padding:8px 16px;border:3px solid #7b4dff;background:#fff;color:#7b4dff;border-radius:20px;cursor:pointer;font-size:15px}
 .modes button.on{background:#7b4dff;color:#fff}
@@ -56,16 +63,19 @@ aside h3{margin:6px 0;font-size:19px}
 .lock{opacity:.45;pointer-events:none}
 .mini{display:flex;gap:6px;margin-top:6px}.mini .chip{flex:1;font-size:13px;border-color:#aaa;color:#555}
 #tog{display:inline-block;margin-top:8px}
-.board{max-width:1500px;margin:0 auto;padding:0 18px 24px;position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.board{max-width:1500px;margin:0 auto;padding:0 18px 24px;position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .teams{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .team{border-radius:22px;padding:10px;text-align:center;color:#fff;box-shadow:0 6px 0 #0003}
 .team input{font:inherit;font-weight:900;font-size:19px;width:100%;text-align:center;background:#ffffff33;color:#fff;border:2px dashed #fff9;border-radius:12px;padding:3px 6px;margin-bottom:2px}.team input:focus{outline:0;background:#fff;color:var(--ink)}.team input::placeholder{color:#fffb}
-.team .sc{font-size:clamp(40px,6vw,70px);font-weight:900;line-height:1.1}
+.team .score-input{font-size:clamp(36px,5vw,60px);font-weight:900;line-height:1.1;text-align:center;color:#fff;background:#ffffff22;border:2px solid #ffffff99;border-radius:12px;padding:2px;width:100%;margin:5px 0}
 .team button{font:inherit;font-weight:900;font-size:26px;width:44%;border:0;border-radius:14px;background:#fff;cursor:pointer;padding:2px 0;box-shadow:0 4px 0 #0003}
 .team button:active{transform:translateY(3px)}
+.rank{grid-area:rank;align-self:start}
 .rank ol{margin:0;padding:0;list-style:none}
 .rank li{display:flex;justify-content:space-between;background:#f3f0ff;margin:5px 0;padding:7px 12px;border-radius:14px;font-weight:800;font-size:17px}
 .rank li:first-child{background:#ffe27a}
+.rank li span:first-child{min-width:0;overflow-wrap:anywhere}
+#scoreNotice{min-height:18px;margin:6px 0 0;text-align:center;font-size:13px;font-weight:700;color:#c46a00}
 .small{font-size:14px;padding:8px 14px;border-radius:16px}
 #syncLabel{display:none;margin:8px 0 0;font-size:13px;font-weight:800}
 #remoteShare{display:none;margin:8px auto 0;max-width:560px;font-size:13px;font-weight:700}
@@ -80,6 +90,8 @@ aside h3{margin:6px 0;font-size:19px}
 @keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
 @media(max-width:980px){
  main,.board{grid-template-columns:minmax(0,1fr)}
+ main.settings-hidden{grid-template-areas:"stage" "turn" "rank"}
+ main:not(.settings-hidden){grid-template-areas:"stage" "turn" "rank" "settings"}
  .ringbox{width:min(100%,62vh,480px)}
 }
 @media(max-width:600px){
@@ -128,6 +140,12 @@ aside h3{margin:6px 0;font-size:19px}
 <button class="btn rs small" id="fs">⛶ Layar Penuh</button>
 </header>
 <main class="settings-hidden">
+<section class="card turn-panel">
+<h3>🎨 Giliran Menggambar</h3>
+<label for="turnTeam">Pilih kelompok:</label>
+<select id="turnTeam" aria-label="Pilih kelompok yang mendapat giliran menggambar"></select>
+<div class="turn-name" id="turnName">Kelompok 1</div>
+</section>
 <section class="card stage">
 <div class="modes">
 <button data-m="1">⚡ Mode 1 – Tebak Cepat</button>
@@ -147,6 +165,7 @@ aside h3{margin:6px 0;font-size:19px}
 <button class="btn fn" id="bFinish">⏹️ SELESAI</button>
 </div>
 </section>
+<section class="card rank"><h3 style="margin:0 0 8px">🥇 Peringkat</h3><ol id="rank"></ol></section>
 
 <aside class="card hide" id="side">
 <h3>⏱️ Pilih Waktu</h3>
@@ -168,8 +187,7 @@ aside h3{margin:6px 0;font-size:19px}
 </main>
 
 <div class="board">
-<section class="card"><h3 style="margin:0 0 8px">🏅 Papan Skor Kelompok</h3><div class="teams" id="teams"></div></section>
-<section class="card rank"><h3 style="margin:0 0 8px">🥇 Peringkat</h3><ol id="rank"></ol></section>
+<section class="card"><h3 style="margin:0 0 8px">🏅 Papan Skor Kelompok</h3><div class="teams" id="teams"></div><div id="scoreNotice" role="status"></div></section>
 </div>
 
 <div id="over"><div class="bz">🚨</div><h2>WAKTU HABIS!</h2><p>⏰ WAKTUNYA SELESAI!</p>
@@ -271,7 +289,7 @@ $('tog').onclick=()=>{
  document.querySelector('main').classList.toggle('settings-hidden',hidden);
  $('tog').setAttribute('aria-expanded',String(!hidden));
 };
-document.addEventListener('keydown',e=>{ if(/INPUT/.test(e.target.tagName))return;
+document.addEventListener('keydown',e=>{ if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  if(e.code==='Space'){e.preventDefault(); state==='idle'?start():state==='running'?pause():state==='paused'?resume():0;}
  if(e.key==='Escape')closeOver(); });
 
@@ -284,6 +302,7 @@ function confetti(n){ const e=['⭐','🎉','🌟','🎊','✨','🏆'];
 const cols=['#ff6b6b','#3aa6ff','#2ecc71','#ff9f1c','#9b59ff','#ff5fa2'];
 const MIN_TEAMS=2,MAX_TEAMS=12,DEFAULT_TEAMS=6;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let selectedTurnTeam=0;
 let savedScores=null,savedNames=null;
 try{const s=JSON.parse(localStorage.getItem('tc_scores'));if(Array.isArray(s)&&s.length>=MIN_TEAMS&&s.length<=MAX_TEAMS&&s.every(v=>Number.isFinite(Number(v))&&Number(v)>=0))savedScores=s.map(Number)}catch(e){}
 try{const n=JSON.parse(localStorage.getItem('tc_names'));if(Array.isArray(n)&&n.length>=MIN_TEAMS&&n.length<=MAX_TEAMS)savedNames=n.map(String)}catch(e){}
@@ -293,12 +312,25 @@ let names=Array.from({length:teamCount},(_,i)=>savedNames&&savedNames[i]&&savedN
 function drawScores(){
  $('teams').innerHTML='';
  scores.forEach((v,i)=>{const d=document.createElement('div');d.className='team';d.style.background=cols[i%cols.length];
-  d.innerHTML=`<input class="nm" data-i="${i}" maxlength="20" placeholder="Kelompok ${i+1}" value="${esc(names[i])}" aria-label="Nama kelompok ${i+1}"><div class="sc">${v}</div><button data-i="${i}" data-d="-1">−</button> <button data-i="${i}" data-d="1">+</button>`;$('teams').appendChild(d)});
+  d.innerHTML=`<input class="nm" data-i="${i}" maxlength="20" placeholder="Kelompok ${i+1}" value="${esc(names[i])}" aria-label="Nama kelompok ${i+1}"><input class="score-input" type="number" min="0" step="1" inputmode="numeric" data-i="${i}" value="${v}" aria-label="Skor kelompok ${i+1}"><button data-i="${i}" data-d="-1">−</button> <button data-i="${i}" data-d="1">+</button>`;$('teams').appendChild(d)});
  $('teams').querySelectorAll('button').forEach(b=>b.onclick=()=>changeScore(+b.dataset.i,+b.dataset.d));
- $('teams').querySelectorAll('.nm').forEach(inp=>{inp.oninput=()=>{const i=+inp.dataset.i;names[i]=inp.value;saveNames();drawRank()};inp.onblur=()=>{const i=+inp.dataset.i;if(!inp.value.trim()){names[i]='Kelompok '+(i+1);inp.value=names[i];saveNames();drawRank()}}});
- drawRank();
+ $('teams').querySelectorAll('.score-input').forEach(inp=>inp.onchange=()=>{
+  const index=Number(inp.dataset.i),value=inp.valueAsNumber;
+  if(!Number.isSafeInteger(value)||value<0){
+   inp.value=String(scores[index]);
+   $('scoreNotice').textContent='Masukkan skor bilangan bulat 0 atau lebih.';
+   return;
+  }
+  setScore(index,value);
+ });
+ $('teams').querySelectorAll('.nm').forEach(inp=>{inp.oninput=()=>{const i=+inp.dataset.i;names[i]=inp.value;saveNames();drawRank();drawTurnSelector()};inp.onblur=()=>{const i=+inp.dataset.i;if(!inp.value.trim()){names[i]='Kelompok '+(i+1);inp.value=names[i];saveNames();drawRank();drawTurnSelector()}}});
+ drawRank();drawTurnSelector();
 }
-function changeScore(index,delta){ scores[index]=Math.max(0,scores[index]+delta);if(delta>0)tone(880,0,.15,'triangle',.3);saveScores();drawScores(); }
+function setScore(index,value){
+ if(!Number.isInteger(index)||index<0||index>=scores.length||!Number.isSafeInteger(value)||value<0)return;
+ scores[index]=value;saveScores();$('scoreNotice').textContent='';drawScores();
+}
+function changeScore(index,delta){ const value=Math.max(0,scores[index]+delta);if(delta>0)tone(880,0,.15,'triangle',.3);setScore(index,value); }
 function addTeam(){
  if(scores.length>=MAX_TEAMS)return;
  scores.push(0);names.push('Kelompok '+(names.length+1));saveScores();saveNames();drawScores();
@@ -321,6 +353,13 @@ function drawRank(){
  const o=scores.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]),m=['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣'];
  $('rank').innerHTML=o.map((x,r)=>`<li><span>${m[r]||String(r+1)+'.'} ${esc(names[x[1]]||'Kelompok '+(x[1]+1))}</span><span>${x[0]} poin</span></li>`).join('');
 }
+function drawTurnSelector(){
+ selectedTurnTeam=Math.min(selectedTurnTeam,names.length-1);
+ $('turnTeam').innerHTML=names.map((name,index)=>`<option value="${index}">${esc(name||'Kelompok '+(index+1))}</option>`).join('');
+ $('turnTeam').value=String(selectedTurnTeam);
+ $('turnName').textContent=names[selectedTurnTeam]||'Kelompok '+(selectedTurnTeam+1);
+}
+$('turnTeam').onchange=()=>{selectedTurnTeam=Number($('turnTeam').value);drawTurnSelector()};
 function saveNames(){try{localStorage.setItem('tc_names',JSON.stringify(names))}catch(e){}}
 function saveScores(){try{localStorage.setItem('tc_scores',JSON.stringify(scores))}catch(e){}}
 $('rS').onclick=()=>{ if(confirm('Reset semua skor ke 0?')){scores=scores.map(()=>0);saveScores();drawScores();} };
@@ -331,6 +370,7 @@ function handleRemoteCommand(command){
  if(command.type==='add-duration')addDur(command.amount);
  if(command.type==='set-mode')setMode(command.mode);
  if(command.type==='score')changeScore(command.index,command.delta);
+ if(command.type==='set-score')setScore(command.index,command.score);
  if(command.type==='rename-team'){names[command.index]=command.name.trim()||'Kelompok '+(command.index+1);saveNames();drawScores();}
  if(command.type==='add-team')addTeam();
  if(command.type==='remove-team')removeTeam();
@@ -350,6 +390,7 @@ function validRemoteCommand(command){
  if(command.type==='add-duration')return [-60000,-30000,-10000,10000,30000,60000].includes(command.amount);
  if(command.type==='set-mode')return [1,2,3].includes(command.mode);
  if(command.type==='score')return Number.isInteger(command.index)&&command.index>=0&&command.index<scores.length&&[-1,1].includes(command.delta);
+ if(command.type==='set-score')return Number.isInteger(command.index)&&command.index>=0&&command.index<scores.length&&Number.isSafeInteger(command.score)&&command.score>=0;
  if(command.type==='rename-team')return Number.isInteger(command.index)&&command.index>=0&&command.index<names.length&&typeof command.name==='string'&&command.name.length<=20;
  if(command.type==='add-team')return scores.length<MAX_TEAMS;
  if(command.type==='remove-team')return scores.length>MIN_TEAMS;
