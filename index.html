@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#bdeaff">
+<title>Pilih Permainan</title>
+<style>
+:root{font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;color:#3b2a7a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#bdeaff 0%,#c8f7e3 48%,#fff3b0 100%)}
+main{width:min(100%,900px);text-align:center}
+h1{margin:0;color:#ff7a00;font-size:clamp(34px,7vw,62px);text-shadow:3px 3px 0 #fff,6px 6px 0 #7b4dff33}
+.intro{margin:10px 0 30px;font-size:clamp(17px,3vw,23px);font-weight:700}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.choice{min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:#ffffffe8;border:3px solid transparent;border-radius:28px;box-shadow:0 9px 0 #7b4dff33,0 16px 30px #0002;text-decoration:none;color:inherit;font:inherit;text-align:center;cursor:pointer;transition:transform .18s,border-color .18s}
+.choice:hover,.choice:focus-visible{transform:translateY(-5px);border-color:#7b4dff;outline:0}
+.icon{font-size:clamp(48px,9vw,76px)}
+.choice h2{margin:0;color:#7b4dff;font-size:clamp(23px,4vw,34px)}
+.choice p{margin:0;font-size:16px;font-weight:700}
+.action{margin-top:5px;padding:11px 20px;border:0;border-radius:20px;background:#2ecc71;color:#fff;font:inherit;font-weight:900}
+.coming{background:#fffaf0;border-color:#ffda8a}
+.coming:hover,.coming:focus-visible{border-color:#ff9f1c}
+.coming .action{background:#ff9f1c}
+#message{min-height:26px;margin:22px 0 0;font-weight:800}
+@media(max-width:600px){body{padding:18px}.intro{margin-bottom:20px}.choices{grid-template-columns:1fr;gap:16px}.choice{min-height:190px;padding:20px}}
+@media(prefers-reduced-motion:reduce){.choice{transition:none}.choice:hover,.choice:focus-visible{transform:none}}
+</style>
+</head>
+<body>
+<main>
+ <h1>🎉 Pilih Permainan</h1>
+ <p class="intro">Mau main apa hari ini?</p>
+ <div class="choices">
+  <a class="choice" href="./Timer.html">
+   <span class="icon" aria-hidden="true">⏱️</span>
+   <h2>TIME CHALLENGE!</h2>
+   <p>Tantang kelompok menjawab secepat mungkin.</p>
+   <span class="action">MULAI BERMAIN</span>
+  </a>
+  <a class="choice coming" href="./PPT.html">
+   <span class="icon" aria-hidden="true">📽️</span>
+   <h2>Remote PPT</h2>
+   <p>Tampilkan slide dari laptop dan kendalikan dari HP.</p>
+   <span class="action">BUKA REMOTE PPT</span>
+  </a>
+ </div>
+</main>
+</body>
+</html>

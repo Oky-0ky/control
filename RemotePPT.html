@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f0ff">
+<title>Remote PPT - Kontrol</title>
+<style>
+:root{font-family:system-ui,"Trebuchet MS",sans-serif;color:#3b2a7a;background:#f3f0ff}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;max-width:620px;min-height:100vh;min-height:100dvh;margin-inline:auto}
+header{text-align:center;margin:8px 0 16px}
+h1{margin:0;color:#ff7a00;font-size:clamp(26px,7vw,38px)}
+#connection{margin-top:7px;color:#7b4dff;font-size:14px;font-weight:700}
+section{background:#fff;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 5px 16px #39236a18}
+#count{text-align:center;font-size:clamp(48px,14vw,82px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+#status{min-height:24px;text-align:center;font-weight:700;margin:8px 0}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{font:inherit;font-size:18px;font-weight:900;min-height:68px;padding:12px 8px;border:0;border-radius:16px;background:#3aa6ff;color:#fff;cursor:pointer;touch-action:manipulation}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{opacity:.42;cursor:not-allowed}
+#previous{background:#7b4dff}#next{background:#2ecc71}
+.hint{text-align:center;font-size:13px;font-weight:700;opacity:.8}
+@media(max-width:360px){body{padding:9px}.controls{gap:7px}button{font-size:16px;min-height:60px}}
+</style>
+</head>
+<body>
+<header>
+ <h1>🎛️ Remote PPT</h1>
+ <div id="connection" role="status">Menghubungkan ke presentasi...</div>
+</header>
+<main>
+ <section>
+  <div id="count" aria-live="polite">-- / --</div>
+  <div id="status">Menunggu laptop membuka presentasi...</div>
+  <div class="controls">
+   <button id="previous" type="button" disabled>◀ Sebelumnya</button>
+   <button id="next" type="button" disabled>Berikutnya ▶</button>
+   <button id="first" type="button" disabled>⏮ Slide pertama</button>
+   <button id="last" type="button" disabled>Slide terakhir ⏭</button>
+  </div>
+ </section>
+ <p class="hint">Buka link ini di HP setelah program pendamping berjalan di laptop. Jangan bagikan link ruang kepada orang lain.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const roomId=new URLSearchParams(location.search).get('room');
+const validRoom=roomId&&/^[a-f0-9]{32}$/i.test(roomId);
+let channel=null,connected=false,hostActive=false,hasSlides=false,page=0,total=0,lastSnapshotAt=0;
+function updateControls(){
+ $('previous').disabled=!connected||!hostActive||!hasSlides||page<=1;
+ $('next').disabled=!connected||!hostActive||!hasSlides||page>=total;
+ $('first').disabled=!connected||!hostActive||!hasSlides||page<=1;
+ $('last').disabled=!connected||!hostActive||!hasSlides||page>=total;
+}
+function updateSnapshot(snapshot){
+ if(!snapshot||typeof snapshot.hasSlides!=='boolean'||
+  !Number.isInteger(snapshot.page)||!Number.isInteger(snapshot.total)||
+  snapshot.total<0||snapshot.page<0||snapshot.page>snapshot.total||
+  (snapshot.hasSlides&&(snapshot.total<1||snapshot.page<1))||
+  (!snapshot.hasSlides&&(snapshot.page!==0||snapshot.total!==0))||
+  (snapshot.status!==undefined&&(typeof snapshot.status!=='string'||snapshot.status.length>160))){
+  $('status').textContent='Data presentasi tidak valid; abaikan pesan ini.';
+  return;
+ }
+ lastSnapshotAt=Date.now();
+ hostActive=true;
+ hasSlides=snapshot.hasSlides;
+ page=snapshot.page;
+ total=snapshot.total;
+ $('count').textContent=hasSlides?`${page} / ${total}`:'-- / --';
+ $('status').textContent=snapshot.status||(
+  hasSlides?'Presentasi siap dikendalikan.':'Buka presentasi PowerPoint di laptop untuk memulai.'
+ );
+ $('connection').textContent=hasSlides
+  ?'🟢 Terhubung ke PowerPoint di laptop'
+  :'🟡 Terhubung ke Supabase; menunggu PowerPoint...';
+ updateControls();
+}
+async function send(command){
+ if(!connected||!hostActive)return;
+ $('status').textContent='Mengirim perintah...';
+ try{
+  const result=await channel.send({type:'broadcast',event:'command',payload:{command}});
+  if(result!=='ok')$('status').textContent='Perintah gagal dikirim. Coba lagi.';
+ }catch(error){
+  console.error('Supabase presentation command error:',error);
+  $('status').textContent='Perintah gagal dikirim. Periksa koneksi internet.';
+ }
+}
+$('previous').onclick=()=>send('previous');
+$('next').onclick=()=>send('next');
+$('first').onclick=()=>send('first');
+$('last').onclick=()=>send('last');
+document.addEventListener('keydown',event=>{
+ if(event.key==='ArrowRight'){event.preventDefault();send('next')}
+ if(event.key==='ArrowLeft'){event.preventDefault();send('previous')}
+});
+const config=window.TIMER_SUPABASE_CONFIG;
+if(!/^https?:$/.test(location.protocol)){
+ $('connection').textContent='⚠️ Buka remote dari link Vercel atau server lokal.';
+}else if(!window.supabase||typeof window.supabase.createClient!=='function'){
+ $('connection').textContent='⚠️ Supabase SDK tidak termuat. Periksa koneksi internet atau CDN.';
+}else if(!config||!config.url||!config.publishableKey||
+ config.url.includes('YOUR_')||config.publishableKey.includes('YOUR_')||
+ config.publishableKey.startsWith('sb_secret_')){
+ $('connection').textContent='⚠️ Supabase belum dikonfigurasi. Isi supabase-config.js.';
+}else if(!validRoom){
+ $('connection').textContent='⚠️ Link ruang tidak valid. Minta link remote terbaru dari laptop.';
+}else{
+ const client=window.supabase.createClient(config.url,config.publishableKey);
+ channel=client.channel('ppt-'+roomId,{config:{private:false,broadcast:{self:false}}});
+ channel.on('broadcast',{event:'snapshot'},message=>updateSnapshot(message.payload));
+ channel.subscribe((status,error)=>{
+  if(error)console.error('Supabase Realtime subscription error:',error);
+  connected=status==='SUBSCRIBED';
+  updateControls();
+  if(connected)$('connection').textContent='🟡 Terhubung; menunggu program pendamping di laptop...';
+  else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')
+   $('connection').textContent='🔴 Koneksi gagal. Periksa internet dan konfigurasi Supabase.';
+ });
+ window.setInterval(()=>{
+  if(!connected)return;
+  if(!lastSnapshotAt){
+   $('connection').textContent='🟡 Terhubung; menunggu program pendamping di laptop...';
+   return;
+  }
+  if(Date.now()-lastSnapshotAt>4000){
+   hostActive=false;
+   hasSlides=false;
+   page=0;
+   total=0;
+   $('count').textContent='-- / --';
+   $('status').textContent='Program pendamping laptop tidak merespons. Pastikan masih berjalan.';
+   $('connection').textContent='🔴 Koneksi ke PowerPoint terputus';
+   updateControls();
+  }
+ },1000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+supabase>=2.34,<3
+pywin32>=306; sys_platform == "win32"

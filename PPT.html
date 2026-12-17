@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f0ff">
+<title>Remote PPT - PowerPoint Desktop</title>
+<style>
+:root{font-family:system-ui,"Trebuchet MS",sans-serif;color:#3b2a7a;background:#f3f0ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;padding:18px}
+main{max-width:760px;margin:0 auto}
+header{text-align:center;margin:10px 0 18px}
+h1{margin:0;color:#ff7a00;font-size:clamp(28px,7vw,44px)}
+.sub{font-weight:700;margin:7px 0}
+section{background:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 5px 16px #39236a18}
+h2{font-size:19px;margin:0 0 10px}
+p,li{line-height:1.55}
+ol{padding-left:24px;margin:8px 0}
+.downloads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+a{color:#3aa6ff;font-weight:800;overflow-wrap:anywhere}
+.download{display:block;text-align:center;padding:11px 9px;border-radius:13px;background:#f3f0ff;text-decoration:none}
+.notice{padding:12px;border-radius:14px;background:#fff3d4;font-weight:700}
+.secondary{display:inline-block;margin-top:8px}
+@media(max-width:520px){body{padding:10px}section{padding:14px}.downloads{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1>📽️ Remote PPT</h1>
+  <p class="sub">Kendalikan PowerPoint di laptop dari HP.</p>
+ </header>
+ <section>
+  <h2>Yang diperlukan</h2>
+  <ul>
+   <li>Windows, Microsoft PowerPoint desktop, dan Python 3.10 atau lebih baru.</li>
+   <li>Internet dan konfigurasi Supabase di <code>supabase-config.js</code>.</li>
+  </ul>
+  <p>Program pendamping hanya menerima perintah slide sebelumnya/berikutnya dan pertama/terakhir. File presentasi dibuka langsung oleh PowerPoint di laptop.</p>
+ </section>
+ <section>
+  <h2>Unduh file pendamping</h2>
+  <p>Simpan semua file berikut ke satu folder di laptop:</p>
+  <div class="downloads">
+   <a class="download" href="./start_remote_ppt.bat" download>Unduh launcher Windows</a>
+   <a class="download" href="./RemotePPTHost.py" download>Unduh program pendamping</a>
+   <a class="download" href="./requirements-remote-ppt.txt" download>Unduh daftar dependensi</a>
+   <a class="download" href="./supabase-config.js" download>Unduh konfigurasi Supabase</a>
+  </div>
+ </section>
+ <section>
+  <h2>Cara mulai</h2>
+  <ol>
+   <li>Pastikan keempat file berada di folder yang sama.</li>
+   <li>Jalankan <strong>start_remote_ppt.bat</strong>. Launcher akan memasang dependensi yang diperlukan.</li>
+   <li>Tempel alamat situs yang sudah di-deploy, misalnya <code>https://nama-situs.vercel.app</code>.</li>
+   <li>Pilih file <strong>.ppt</strong> atau <strong>.pptx</strong>. PowerPoint akan membuka file dan memulai slideshow.</li>
+   <li>Buka link remote yang otomatis disalin ke clipboard pada HP. Biarkan program pendamping tetap berjalan.</li>
+  </ol>
+  <p class="notice">Bagikan link remote hanya kepada orang yang dipercaya. Tekan Ctrl+C di jendela program pendamping untuk mengakhiri koneksi remote.</p>
+ </section>
+ <section>
+  <h2>Tanpa program pendamping?</h2>
+  <p>Alternatifnya, ekspor presentasi menjadi PDF lalu gunakan slideshow browser. File PDF tetap di laptop.</p>
+  <a class="secondary" href="./PPTPDF.html">Buka mode PDF di browser</a>
+ </section>
+</main>
+</body>
+</html>
