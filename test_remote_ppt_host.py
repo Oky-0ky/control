@@ -38,6 +38,15 @@ class ApplyCommandTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             apply_command(FakeView(1), 3, "run-command")
 
+    def test_goto_command_jumps_to_requested_slide(self):
+        view = FakeView(1)
+        self.assertEqual(apply_command(view, 3, "goto", 3), 3)
+
+    def test_goto_command_rejects_out_of_range_slide(self):
+        view = FakeView(1)
+        with self.assertRaises(ValueError):
+            apply_command(view, 3, "goto", 4)
+
 
 if __name__ == "__main__":
     unittest.main()

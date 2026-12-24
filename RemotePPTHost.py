@@ -1,8 +1,10 @@
 import asyncio
+import base64
 import re
 import secrets
 import subprocess
 import sys
+import tempfile
 import tkinter as tk
 import webbrowser
 from pathlib import Path
@@ -10,7 +12,7 @@ from tkinter import filedialog
 from urllib.parse import urljoin, urlparse
 
 
-COMMANDS = frozenset({"next", "previous", "first", "last"})
+COMMANDS = frozenset({"next", "previous", "first", "last", "goto"})
 
 
 def load_supabase_config(path: Path) -> tuple[str, str]:
@@ -42,7 +44,7 @@ def validate_site_url(value: str) -> str:
     return value.strip().rstrip("/") + "/"
 
 
-def apply_command(view, total: int, command: str) -> int:
+def apply_command(view, total: int, command: str, slide: int | None = None) -> int:
     if command not in COMMANDS:
         raise ValueError("Perintah slide tidak dikenal.")
 
@@ -58,6 +60,11 @@ def apply_command(view, total: int, command: str) -> int:
         view.GotoSlide(1)
     elif command == "last" and position != total:
         view.GotoSlide(total)
+    elif command == "goto":
+        if type(slide) is not int or slide < 1 or slide > total:
+            raise ValueError("Nomor slide tidak valid.")
+        if position != slide:
+            view.GotoSlide(slide)
 
     return int(view.CurrentShowPosition)
 
@@ -104,13 +111,34 @@ async def run_remote(url: str, key: str, room: str, view, presentation) -> None:
     client = await create_async_client(url, key)
     channel = client.channel(f"ppt-{room}")
 
+    preview_cache_page = 0
+    preview_cache_data_url = ""
+
     async def publish_snapshot(status: str = "PowerPoint terhubung.") -> None:
+        nonlocal preview_cache_page, preview_cache_data_url
         try:
+            page = int(view.CurrentShowPosition)
+            if page != preview_cache_page:
+                preview_cache_page = 0
+                preview_cache_data_url = ""
+                with tempfile.TemporaryDirectory() as preview_dir:
+                    preview_path = Path(preview_dir) / "slide.png"
+                    try:
+                        presentation.Slides(page).Export(str(preview_path), "PNG", 640, 360)
+                        if preview_path.is_file():
+                            preview_cache_data_url = "data:image/png;base64," + base64.b64encode(
+                                preview_path.read_bytes()
+                            ).decode("ascii")
+                    except Exception as preview_error:
+                        print(f"Gagal membuat preview slide: {preview_error}", file=sys.stderr)
+                preview_cache_page = page
+
             await channel.send_broadcast("snapshot", {
                 "hasSlides": True,
-                "page": int(view.CurrentShowPosition),
+                "page": page,
                 "total": int(presentation.Slides.Count),
                 "status": status,
+                "previewDataUrl": preview_cache_data_url,
             })
         except Exception as error:
             print(f"Gagal mengirim status slideshow: {error}", file=sys.stderr)
@@ -118,11 +146,12 @@ async def run_remote(url: str, key: str, room: str, view, presentation) -> None:
     def handle_command(message: dict) -> None:
         payload = message.get("payload")
         command = payload.get("command") if isinstance(payload, dict) else None
+        slide = payload.get("slide") if isinstance(payload, dict) else None
         if command not in COMMANDS:
             print("Perintah remote tidak valid; diabaikan.", file=sys.stderr)
             return
         try:
-            apply_command(view, int(presentation.Slides.Count), command)
+            apply_command(view, int(presentation.Slides.Count), command, slide)
             status = "PowerPoint terhubung."
         except Exception as error:
             print(f"PowerPoint gagal menjalankan perintah {command}: {error}", file=sys.stderr)
