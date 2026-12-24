@@ -122,11 +122,11 @@ async def run_remote(url: str, key: str, room: str, view, presentation) -> None:
                 preview_cache_page = 0
                 preview_cache_data_url = ""
                 with tempfile.TemporaryDirectory() as preview_dir:
-                    preview_path = Path(preview_dir) / "slide.png"
                     try:
-                        presentation.Slides(page).Export(str(preview_path), "PNG", 640, 360)
+                        preview_path = Path(preview_dir) / "slide.jpg"
+                        presentation.Slides(page).Export(str(preview_path), "JPG", 1280, 720)
                         if preview_path.is_file():
-                            preview_cache_data_url = "data:image/png;base64," + base64.b64encode(
+                            preview_cache_data_url = "data:image/jpeg;base64," + base64.b64encode(
                                 preview_path.read_bytes()
                             ).decode("ascii")
                     except Exception as preview_error:

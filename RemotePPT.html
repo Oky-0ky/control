@@ -15,8 +15,12 @@ h1{margin:0;color:#ff7a00;font-size:clamp(26px,7vw,38px)}
 section{background:#fff;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 5px 16px #39236a18}
 #count{text-align:center;font-size:clamp(48px,14vw,82px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
 #status{min-height:24px;text-align:center;font-weight:700;margin:8px 0}
-#previewWrap{display:none;margin:10px 0 14px;padding:6px;border-radius:16px;background:#ede8ff}
-#preview{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:11px;background:#111}
+#previewWrap{display:none;margin:10px 0 14px;padding:6px;border-radius:16px;background:#111;position:relative}
+#preview{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;object-fit:contain;border-radius:11px;background:#111;cursor:zoom-in}
+#fullscreenPreview{position:absolute;right:12px;bottom:12px;min-height:44px;padding:8px 12px;border-radius:12px;background:#3aa6ffcc;font-size:14px}
+#previewWrap:fullscreen{display:grid!important;place-items:center;padding:12px;background:#000}
+#previewWrap:fullscreen #preview{width:100%;height:100%;max-height:none;object-fit:contain;border-radius:0}
+#previewWrap:fullscreen #fullscreenPreview{position:fixed}
 #slidePicker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
 #slideNumber{width:100%;min-height:56px;border:2px solid #ddd5ff;border-radius:14px;padding:10px 12px;color:#3b2a7a;font:inherit;font-size:18px;font-weight:900}
 #gotoSlide{min-height:56px;padding:10px 14px;background:#ff7a00}
@@ -40,6 +44,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
   <div id="status">Menunggu laptop membuka presentasi...</div>
   <div id="previewWrap">
    <img id="preview" alt="Preview slide PowerPoint saat ini">
+   <button id="fullscreenPreview" type="button" disabled>⛶ Layar penuh</button>
   </div>
   <form id="slidePicker">
    <input id="slideNumber" type="number" min="1" step="1" inputmode="numeric" placeholder="Nomor slide" disabled>
@@ -97,9 +102,11 @@ function updateSnapshot(snapshot){
  if(typeof snapshot.previewDataUrl==='string'&&snapshot.previewDataUrl.startsWith('data:image/')&&snapshot.previewDataUrl.length<=1500000){
   $('preview').src=snapshot.previewDataUrl;
   $('previewWrap').style.display='block';
+  $('fullscreenPreview').disabled=false;
  }else{
   $('preview').removeAttribute('src');
   $('previewWrap').style.display='none';
+  $('fullscreenPreview').disabled=true;
  }
  $('connection').textContent=hasSlides
   ?'🟢 Terhubung ke PowerPoint di laptop'
@@ -122,6 +129,22 @@ $('previous').onclick=()=>send('previous');
 $('next').onclick=()=>send('next');
 $('first').onclick=()=>send('first');
 $('last').onclick=()=>send('last');
+$('preview').onclick=()=>{
+ if($('previewWrap').requestFullscreen)$('previewWrap').requestFullscreen().catch(()=>{});
+};
+$('fullscreenPreview').onclick=()=>{
+ if($('previewWrap').requestFullscreen)$('previewWrap').requestFullscreen().catch(()=>{});
+};
+document.addEventListener('fullscreenchange',()=>{
+ $('fullscreenPreview').textContent=document.fullscreenElement?'✕ Keluar':'⛶ Layar penuh';
+ if(document.fullscreenElement&&document.exitFullscreen){
+  $('fullscreenPreview').onclick=()=>document.exitFullscreen();
+ }else{
+  $('fullscreenPreview').onclick=()=>{
+   if($('previewWrap').requestFullscreen)$('previewWrap').requestFullscreen().catch(()=>{});
+  };
+ }
+});
 $('slidePicker').onsubmit=event=>{
  event.preventDefault();
  const slide=Number($('slideNumber').value);
