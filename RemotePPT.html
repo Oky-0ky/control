@@ -5,32 +5,172 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3f0ff">
 <title>Remote PPT - Kontrol</title>
-<style>
-:root{font-family:system-ui,"Trebuchet MS",sans-serif;color:#3b2a7a;background:#f3f0ff}
-*{box-sizing:border-box}
-body{margin:0;padding:14px;max-width:620px;min-height:100vh;min-height:100dvh;margin-inline:auto}
-header{text-align:center;margin:8px 0 16px}
-h1{margin:0;color:#ff7a00;font-size:clamp(26px,7vw,38px)}
-#connection{margin-top:7px;color:#7b4dff;font-size:14px;font-weight:700}
-section{background:#fff;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 5px 16px #39236a18}
-#count{text-align:center;font-size:clamp(48px,14vw,82px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
-#status{min-height:24px;text-align:center;font-weight:700;margin:8px 0}
-#previewWrap{display:none;margin:10px 0 14px;padding:6px;border-radius:16px;background:#111;position:relative}
-#preview{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;object-fit:contain;border-radius:11px;background:#111;cursor:zoom-in}
-#fullscreenPreview{position:absolute;right:12px;bottom:12px;min-height:44px;padding:8px 12px;border-radius:12px;background:#3aa6ffcc;font-size:14px}
-#previewWrap:fullscreen{display:grid!important;place-items:center;padding:12px;background:#000}
-#previewWrap:fullscreen #preview{width:100%;height:100%;max-height:none;object-fit:contain;border-radius:0}
-#previewWrap:fullscreen #fullscreenPreview{position:fixed}
-#slidePicker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
-#slideNumber{width:100%;min-height:56px;border:2px solid #ddd5ff;border-radius:14px;padding:10px 12px;color:#3b2a7a;font:inherit;font-size:18px;font-weight:900}
-#gotoSlide{min-height:56px;padding:10px 14px;background:#ff7a00}
-.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-button{font:inherit;font-size:18px;font-weight:900;min-height:68px;padding:12px 8px;border:0;border-radius:16px;background:#3aa6ff;color:#fff;cursor:pointer;touch-action:manipulation}
-button:active:not(:disabled){transform:translateY(2px)}
-button:disabled{opacity:.42;cursor:not-allowed}
-#previous{background:#7b4dff}#next{background:#2ecc71}
-.hint{text-align:center;font-size:13px;font-weight:700;opacity:.8}
-@media(max-width:360px){body{padding:9px}.controls{gap:7px}button{font-size:16px;min-height:60px}}
+<style>:root {
+  font-family: system-ui, 'Trebuchet MS', sans-serif;
+  color: #3b2a7a;
+  background: #f3f0ff;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 14px;
+  max-width: 620px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+}
+header {
+  text-align: center;
+  margin: 8px 0 16px;
+}
+h1 {
+  margin: 0;
+  color: #ff7a00;
+  font-size: clamp(26px, 7vw, 38px);
+}
+#connection {
+  margin-top: 7px;
+  color: #7b4dff;
+  font-size: 14px;
+  font-weight: 700;
+}
+section {
+  background: #fff;
+  border-radius: 20px;
+  padding: 16px;
+  margin: 12px 0;
+  box-shadow: 0 5px 16px #39236a18;
+}
+#count {
+  text-align: center;
+  font-size: clamp(48px, 14vw, 82px);
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+#status {
+  min-height: 24px;
+  text-align: center;
+  font-weight: 700;
+  margin: 8px 0;
+}
+#previewWrap {
+  display: none;
+  margin: 10px 0 14px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #111;
+  position: relative;
+}
+#preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: 11px;
+  background: #111;
+  cursor: zoom-in;
+}
+#fullscreenPreview {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #3aa6ffcc;
+  font-size: 14px;
+}
+#previewWrap:fullscreen {
+  display: grid !important;
+  place-items: center;
+  padding: 12px;
+  background: #000;
+}
+#previewWrap:fullscreen #preview {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 0;
+}
+#previewWrap:fullscreen #fullscreenPreview {
+  position: fixed;
+}
+#slidePicker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 12px;
+}
+#slideNumber {
+  width: 100%;
+  min-height: 56px;
+  border: 2px solid #ddd5ff;
+  border-radius: 14px;
+  padding: 10px 12px;
+  color: #3b2a7a;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 900;
+}
+#gotoSlide {
+  min-height: 56px;
+  padding: 10px 14px;
+  background: #ff7a00;
+}
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+button {
+  font: inherit;
+  font-size: 18px;
+  font-weight: 900;
+  min-height: 68px;
+  padding: 12px 8px;
+  border: 0;
+  border-radius: 16px;
+  background: #3aa6ff;
+  color: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+#previous {
+  background: #7b4dff;
+}
+#next {
+  background: #2ecc71;
+}
+.hint {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+@media (max-width: 360px) {
+  body {
+    padding: 9px;
+  }
+  .controls {
+    gap: 7px;
+  }
+  button {
+    font-size: 16px;
+    min-height: 60px;
+  }
+}
 </style>
 </head>
 <body>
@@ -61,143 +201,210 @@ button:disabled{opacity:.42;cursor:not-allowed}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
 <script src="./supabase-config.js"></script>
-<script>
-const $=id=>document.getElementById(id);
-const roomId=new URLSearchParams(location.search).get('room');
-const validRoom=roomId&&/^[a-f0-9]{32}$/i.test(roomId);
-let channel=null,connected=false,hostActive=false,hasSlides=false,page=0,total=0,lastSnapshotAt=0;
-function updateControls(){
- $('previous').disabled=!connected||!hostActive||!hasSlides||page<=1;
- $('next').disabled=!connected||!hostActive||!hasSlides||page>=total;
- $('first').disabled=!connected||!hostActive||!hasSlides||page<=1;
- $('last').disabled=!connected||!hostActive||!hasSlides||page>=total;
- const canChoose=connected&&hostActive&&hasSlides&&total>0;
- $('slideNumber').disabled=!canChoose;
- $('gotoSlide').disabled=!canChoose;
- if(canChoose){
-  $('slideNumber').min=1;
-  $('slideNumber').max=total;
-  if(document.activeElement!==$('slideNumber'))$('slideNumber').value=page;
- }
-}
-function updateSnapshot(snapshot){
- if(!snapshot||typeof snapshot.hasSlides!=='boolean'||
-  !Number.isInteger(snapshot.page)||!Number.isInteger(snapshot.total)||
-  snapshot.total<0||snapshot.page<0||snapshot.page>snapshot.total||
-  (snapshot.hasSlides&&(snapshot.total<1||snapshot.page<1))||
-  (!snapshot.hasSlides&&(snapshot.page!==0||snapshot.total!==0))||
-  (snapshot.status!==undefined&&(typeof snapshot.status!=='string'||snapshot.status.length>160))){
-  $('status').textContent='Data presentasi tidak valid; abaikan pesan ini.';
-  return;
- }
- lastSnapshotAt=Date.now();
- hostActive=true;
- hasSlides=snapshot.hasSlides;
- page=snapshot.page;
- total=snapshot.total;
- $('count').textContent=hasSlides?`${page} / ${total}`:'-- / --';
- $('status').textContent=snapshot.status||(
-  hasSlides?'Presentasi siap dikendalikan.':'Buka presentasi PowerPoint di laptop untuk memulai.'
- );
- if(typeof snapshot.previewDataUrl==='string'&&snapshot.previewDataUrl.startsWith('data:image/')&&snapshot.previewDataUrl.length<=1500000){
-  $('preview').src=snapshot.previewDataUrl;
-  $('previewWrap').style.display='block';
-  $('fullscreenPreview').disabled=false;
- }else{
-  $('preview').removeAttribute('src');
-  $('previewWrap').style.display='none';
-  $('fullscreenPreview').disabled=true;
- }
- $('connection').textContent=hasSlides
-  ?'🟢 Terhubung ke PowerPoint di laptop'
-  :'🟡 Terhubung ke Supabase; menunggu PowerPoint...';
- updateControls();
-}
-async function send(command,slide){
- if(!connected||!hostActive)return;
- $('status').textContent='Mengirim perintah...';
- try{
-  const payload=slide===undefined?{command}:{command,slide};
-  const result=await channel.send({type:'broadcast',event:'command',payload});
-  if(result!=='ok')$('status').textContent='Perintah gagal dikirim. Coba lagi.';
- }catch(error){
-  console.error('Supabase presentation command error:',error);
-  $('status').textContent='Perintah gagal dikirim. Periksa koneksi internet.';
- }
-}
-$('previous').onclick=()=>send('previous');
-$('next').onclick=()=>send('next');
-$('first').onclick=()=>send('first');
-$('last').onclick=()=>send('last');
-$('preview').onclick=()=>{
- if($('previewWrap').requestFullscreen)$('previewWrap').requestFullscreen().catch(()=>{});
-};
-$('fullscreenPreview').onclick=()=>{
- if($('previewWrap').requestFullscreen)$('previewWrap').requestFullscreen().catch(()=>{});
-};
-document.addEventListener('fullscreenchange',()=>{
- $('fullscreenPreview').textContent=document.fullscreenElement?'✕ Keluar':'⛶ Layar penuh';
- if(document.fullscreenElement&&document.exitFullscreen){
-  $('fullscreenPreview').onclick=()=>document.exitFullscreen();
- }else{
-  $('fullscreenPreview').onclick=()=>{
-   if($('previewWrap').requestFullscreen)$('previewWrap').requestFullscreen().catch(()=>{});
-  };
- }
-});
-$('slidePicker').onsubmit=event=>{
- event.preventDefault();
- const slide=Number($('slideNumber').value);
- if(!Number.isInteger(slide)||slide<1||slide>total){
-  $('status').textContent=`Masukkan nomor slide dari 1 sampai ${total}.`;
-  return;
- }
- send('goto',slide);
-};
-document.addEventListener('keydown',event=>{
- if(event.key==='ArrowRight'){event.preventDefault();send('next')}
- if(event.key==='ArrowLeft'){event.preventDefault();send('previous')}
-});
-const config=window.TIMER_SUPABASE_CONFIG;
-if(!/^https?:$/.test(location.protocol)){
- $('connection').textContent='⚠️ Buka remote dari link Vercel atau server lokal.';
-}else if(!window.supabase||typeof window.supabase.createClient!=='function'){
- $('connection').textContent='⚠️ Supabase SDK tidak termuat. Periksa koneksi internet atau CDN.';
-}else if(!config||!config.url||!config.publishableKey||
- config.url.includes('YOUR_')||config.publishableKey.includes('YOUR_')||
- config.publishableKey.startsWith('sb_secret_')){
- $('connection').textContent='⚠️ Supabase belum dikonfigurasi. Isi supabase-config.js.';
-}else if(!validRoom){
- $('connection').textContent='⚠️ Link ruang tidak valid. Minta link remote terbaru dari laptop.';
-}else{
- const client=window.supabase.createClient(config.url,config.publishableKey);
- channel=client.channel('ppt-'+roomId,{config:{private:false,broadcast:{self:false}}});
- channel.on('broadcast',{event:'snapshot'},message=>updateSnapshot(message.payload));
- channel.subscribe((status,error)=>{
-  if(error)console.error('Supabase Realtime subscription error:',error);
-  connected=status==='SUBSCRIBED';
-  updateControls();
-  if(connected)$('connection').textContent='🟡 Terhubung; menunggu program pendamping di laptop...';
-  else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')
-   $('connection').textContent='🔴 Koneksi gagal. Periksa internet dan konfigurasi Supabase.';
- });
- window.setInterval(()=>{
-  if(!connected)return;
-  if(!lastSnapshotAt){
-   $('connection').textContent='🟡 Terhubung; menunggu program pendamping di laptop...';
-   return;
+<script>const $ = (id) => document.getElementById(id)
+const roomId = new URLSearchParams(location.search).get('room')
+const validRoom = roomId && /^[a-f0-9]{32}$/i.test(roomId)
+let channel = null,
+  connected = false,
+  hostActive = false,
+  hasSlides = false,
+  page = 0,
+  total = 0,
+  lastSnapshotAt = 0
+function updateControls() {
+  $('previous').disabled = !connected || !hostActive || !hasSlides || page <= 1
+  $('next').disabled = !connected || !hostActive || !hasSlides || page >= total
+  $('first').disabled = !connected || !hostActive || !hasSlides || page <= 1
+  $('last').disabled = !connected || !hostActive || !hasSlides || page >= total
+  const canChoose = connected && hostActive && hasSlides && total > 0
+  $('slideNumber').disabled = !canChoose
+  $('gotoSlide').disabled = !canChoose
+  if (canChoose) {
+    $('slideNumber').min = 1
+    $('slideNumber').max = total
+    if (document.activeElement !== $('slideNumber'))
+      $('slideNumber').value = page
   }
-  if(Date.now()-lastSnapshotAt>4000){
-   hostActive=false;
-   hasSlides=false;
-   page=0;
-   total=0;
-   $('count').textContent='-- / --';
-   $('status').textContent='Program pendamping laptop tidak merespons. Pastikan masih berjalan.';
-   $('connection').textContent='🔴 Koneksi ke PowerPoint terputus';
-   updateControls();
+}
+function updateSnapshot(snapshot) {
+  if (
+    !snapshot ||
+    typeof snapshot.hasSlides !== 'boolean' ||
+    !Number.isInteger(snapshot.page) ||
+    !Number.isInteger(snapshot.total) ||
+    snapshot.total < 0 ||
+    snapshot.page < 0 ||
+    snapshot.page > snapshot.total ||
+    (snapshot.hasSlides && (snapshot.total < 1 || snapshot.page < 1)) ||
+    (!snapshot.hasSlides && (snapshot.page !== 0 || snapshot.total !== 0)) ||
+    (snapshot.status !== undefined &&
+      (typeof snapshot.status !== 'string' || snapshot.status.length > 160))
+  ) {
+    $('status').textContent = 'Data presentasi tidak valid; abaikan pesan ini.'
+    return
   }
- },1000);
+  lastSnapshotAt = Date.now()
+  hostActive = true
+  hasSlides = snapshot.hasSlides
+  page = snapshot.page
+  total = snapshot.total
+  $('count').textContent = hasSlides ? `${page} / ${total}` : '-- / --'
+  $('status').textContent =
+    snapshot.status ||
+    (hasSlides
+      ? 'Presentasi siap dikendalikan.'
+      : 'Buka presentasi PowerPoint di laptop untuk memulai.')
+  if (
+    typeof snapshot.previewDataUrl === 'string' &&
+    snapshot.previewDataUrl.startsWith('data:image/') &&
+    snapshot.previewDataUrl.length <= 1500000
+  ) {
+    $('preview').src = snapshot.previewDataUrl
+    $('previewWrap').style.display = 'block'
+    $('fullscreenPreview').disabled = false
+  } else {
+    $('preview').removeAttribute('src')
+    $('previewWrap').style.display = 'none'
+    $('fullscreenPreview').disabled = true
+  }
+  $('connection').textContent = hasSlides
+    ? '🟢 Terhubung ke PowerPoint di laptop'
+    : '🟡 Terhubung ke Supabase; menunggu PowerPoint...'
+  updateControls()
+}
+async function send(command, slide) {
+  if (!connected || !hostActive) return
+  $('status').textContent = 'Mengirim perintah...'
+  try {
+    const payload = slide === undefined ? { command } : { command, slide }
+    const result = await channel.send({
+      type: 'broadcast',
+      event: 'command',
+      payload,
+    })
+    if (result !== 'ok')
+      $('status').textContent = 'Perintah gagal dikirim. Coba lagi.'
+  } catch (error) {
+    console.error('Supabase presentation command error:', error)
+    $('status').textContent =
+      'Perintah gagal dikirim. Periksa koneksi internet.'
+  }
+}
+$('previous').onclick = () => send('previous')
+$('next').onclick = () => send('next')
+$('first').onclick = () => send('first')
+$('last').onclick = () => send('last')
+$('preview').onclick = () => {
+  if ($('previewWrap').requestFullscreen)
+    $('previewWrap')
+      .requestFullscreen()
+      .catch(() => {})
+}
+$('fullscreenPreview').onclick = () => {
+  if ($('previewWrap').requestFullscreen)
+    $('previewWrap')
+      .requestFullscreen()
+      .catch(() => {})
+}
+document.addEventListener('fullscreenchange', () => {
+  $('fullscreenPreview').textContent = document.fullscreenElement
+    ? '✕ Keluar'
+    : '⛶ Layar penuh'
+  if (document.fullscreenElement && document.exitFullscreen) {
+    $('fullscreenPreview').onclick = () => document.exitFullscreen()
+  } else {
+    $('fullscreenPreview').onclick = () => {
+      if ($('previewWrap').requestFullscreen)
+        $('previewWrap')
+          .requestFullscreen()
+          .catch(() => {})
+    }
+  }
+})
+$('slidePicker').onsubmit = (event) => {
+  event.preventDefault()
+  const slide = Number($('slideNumber').value)
+  if (!Number.isInteger(slide) || slide < 1 || slide > total) {
+    $('status').textContent = `Masukkan nomor slide dari 1 sampai ${total}.`
+    return
+  }
+  send('goto', slide)
+}
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowRight') {
+    event.preventDefault()
+    send('next')
+  }
+  if (event.key === 'ArrowLeft') {
+    event.preventDefault()
+    send('previous')
+  }
+})
+const config = window.TIMER_SUPABASE_CONFIG
+if (!/^https?:$/.test(location.protocol)) {
+  $('connection').textContent =
+    '⚠️ Buka remote dari link Vercel atau server lokal.'
+} else if (
+  !window.supabase ||
+  typeof window.supabase.createClient !== 'function'
+) {
+  $('connection').textContent =
+    '⚠️ Supabase SDK tidak termuat. Periksa koneksi internet atau CDN.'
+} else if (
+  !config ||
+  !config.url ||
+  !config.publishableKey ||
+  config.url.includes('YOUR_') ||
+  config.publishableKey.includes('YOUR_') ||
+  config.publishableKey.startsWith('sb_secret_')
+) {
+  $('connection').textContent =
+    '⚠️ Supabase belum dikonfigurasi. Isi supabase-config.js.'
+} else if (!validRoom) {
+  $('connection').textContent =
+    '⚠️ Link ruang tidak valid. Minta link remote terbaru dari laptop.'
+} else {
+  const client = window.supabase.createClient(config.url, config.publishableKey)
+  channel = client.channel('ppt-' + roomId, {
+    config: { private: false, broadcast: { self: false } },
+  })
+  channel.on('broadcast', { event: 'snapshot' }, (message) =>
+    updateSnapshot(message.payload),
+  )
+  channel.subscribe((status, error) => {
+    if (error) console.error('Supabase Realtime subscription error:', error)
+    connected = status === 'SUBSCRIBED'
+    updateControls()
+    if (connected)
+      $('connection').textContent =
+        '🟡 Terhubung; menunggu program pendamping di laptop...'
+    else if (
+      status === 'CHANNEL_ERROR' ||
+      status === 'TIMED_OUT' ||
+      status === 'CLOSED'
+    )
+      $('connection').textContent =
+        '🔴 Koneksi gagal. Periksa internet dan konfigurasi Supabase.'
+  })
+  window.setInterval(() => {
+    if (!connected) return
+    if (!lastSnapshotAt) {
+      $('connection').textContent =
+        '🟡 Terhubung; menunggu program pendamping di laptop...'
+      return
+    }
+    if (Date.now() - lastSnapshotAt > 4000) {
+      hostActive = false
+      hasSlides = false
+      page = 0
+      total = 0
+      $('count').textContent = '-- / --'
+      $('status').textContent =
+        'Program pendamping laptop tidak merespons. Pastikan masih berjalan.'
+      $('connection').textContent = '🔴 Koneksi ke PowerPoint terputus'
+      updateControls()
+    }
+  }, 1000)
 }
 </script>
 </body>
